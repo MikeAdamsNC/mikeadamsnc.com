@@ -49,7 +49,8 @@ store = make_store()
 recorder = analytics.make_recorder()
 files = drop.make_files()  # where uploaded files go; None while the drop box is off
 
-SKIP = ("/static", "/brand", "/lab-photo", "/health", "/e", "/favicon", "/admin", "/auth", "/api", "/login", "/logout", "/vote", "/drop/", "/robots.txt", "/sitemap.xml")
+SKIP = ("/static", "/brand", "/lab-photo", "/health", "/e", "/favicon", "/admin", "/auth", "/api", "/login", "/logout", "/vote", "/drop/", "/robots.txt", "/sitemap.xml",
+        "/.well-known/appspecific/com.tesla.3p.public-key.pem")
 PITCH_KINDS = ["App", "Website", "Something else", "Not sure"]
 CANONICAL_HOST = "mikeadamsnc.com"
 CANONICAL_ORIGIN = "https://mikeadamsnc.com"
@@ -597,6 +598,15 @@ def robots():
 @app.get("/sitemap.xml")
 def sitemap():
     return Response(sitemap_xml(), media_type="application/xml")
+
+
+TESLA_PUBLIC_KEY = ROOT / "web" / ".well-known" / "appspecific" / "com.tesla.3p.public-key.pem"
+
+
+@app.get("/.well-known/appspecific/com.tesla.3p.public-key.pem")
+def tesla_public_key():
+    """The public key Tesla fetches to verify the Archer developer app. Public by design."""
+    return FileResponse(TESLA_PUBLIC_KEY, media_type="application/x-pem-file")
 
 
 # ---------- Mike's private pages ----------

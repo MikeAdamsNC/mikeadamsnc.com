@@ -23,6 +23,11 @@ Plain language. Update this in the same change as anything it describes.
 - **The address:** DNS is in Cloud DNS (zone `mikeadamsnc-com`). `mikeadamsnc.com` and
   `www` point at Cloud Run; Google renews the HTTPS certificate. The same zone holds
   the Mailgun email records (MX, SPF, DKIM): leave those alone.
+- **Tesla's check for Archer:** Tesla fetches
+  `https://mikeadamsnc.com/.well-known/appspecific/com.tesla.3p.public-key.pem`
+  to verify the developer app. That file is the public key at
+  `web/.well-known/appspecific/com.tesla.3p.public-key.pem`. It is public on purpose.
+  The private key is not in this repo.
 
 ## Ideas people pitch
 

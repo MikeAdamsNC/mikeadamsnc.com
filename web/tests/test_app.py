@@ -683,6 +683,30 @@ def test_sitemap_lists_the_public_pages_and_robots_points_at_it(client):
         assert public not in lines
 
 
+TESLA_PUBLIC_KEY = (
+    "-----BEGIN PUBLIC KEY-----\n"
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEg/SLm3O9iu98/gvOKXuyzupOLdHS\n"
+    "05O0R6pQi6O2bu2wxtEldje4HlpjQ/24Snnjxx0MpQqfH5aAl+FZHd70dQ==\n"
+    "-----END PUBLIC KEY-----\n"
+).encode()
+
+
+def test_tesla_public_key_is_the_pem_on_the_apex(client):
+    path = "/.well-known/appspecific/com.tesla.3p.public-key.pem"
+    r = _host("mikeadamsnc.com").get(path, follow_redirects=False)
+    assert r.status_code == 200
+    assert r.content == TESLA_PUBLIC_KEY
+    assert r.headers["content-type"] == "application/x-pem-file"
+    assert "content-encoding" not in r.headers
+    assert b"<" not in r.content
+    assert views() == []
+    www = _host("www.mikeadamsnc.com").get(path, follow_redirects=False)
+    assert www.status_code == 301
+    assert www.headers["location"] == "https://mikeadamsnc.com" + path
+    missing = client.get("/.well-known/appspecific/other.pem")
+    assert missing.status_code == 404 and "doesn't exist. Yet." in missing.text
+
+
 def test_robots_keeps_crawlers_off_the_post_only_endpoints(client):
     lines = client.get("/robots.txt").text.splitlines()
     for rule in ["Disallow: /e$", "Disallow: /talk", "Disallow: /vote/", "Disallow: /pitch/chat",

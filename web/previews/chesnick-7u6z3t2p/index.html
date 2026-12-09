@@ -544,6 +544,44 @@ a:hover {
   object-fit: cover;
   display: block;
 }
+.d-gallery-tile.is-hidden {
+  display: none !important;
+}
+.d-gallery-more {
+  margin-top: 40px;
+  text-align: center;
+}
+.d-gallery-more[hidden] {
+  display: none;
+}
+.d-gallery-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 16px 30px;
+  border: 1px solid #2B2019;
+  border-radius: 2px;
+  background: transparent;
+  color: #2B2019;
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.d-gallery-more-btn:hover {
+  background: #8C4A1C;
+  border-color: #8C4A1C;
+  color: #FFFFFF;
+}
+.d-gallery-more-btn:focus-visible {
+  outline: 2px solid #8C4A1C;
+  outline-offset: 3px;
+}
 
 /* Lightbox dialog */
 .d-lightbox {
@@ -564,19 +602,29 @@ a:hover {
   overscroll-behavior: contain;
 }
 .d-lightbox-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-areas:
+    ". . close"
+    "prev media next"
+    ". counter ."
+    ". caption .";
+  align-items: center;
+  justify-items: center;
+  column-gap: 16px;
+  row-gap: 12px;
   padding: 8px;
   box-sizing: border-box;
 }
-.d-lightbox-close {
+.d-lightbox-close,
+.d-lightbox-nav {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   background: #FBF8F3;
   color: #2B2019;
@@ -584,16 +632,41 @@ a:hover {
   border-radius: 2px;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
 }
-.d-lightbox-close:hover {
+.d-lightbox-close:hover,
+.d-lightbox-nav:hover {
   background: #8C4A1C;
   color: #FFFFFF;
   border-color: #8C4A1C;
 }
+.d-lightbox-close:focus-visible,
+.d-lightbox-nav:focus-visible {
+  outline: 2px solid #8C4A1C;
+  outline-offset: 3px;
+}
+.d-lightbox-close {
+  grid-area: close;
+  justify-self: end;
+}
+.d-lightbox-prev {
+  grid-area: prev;
+}
+.d-lightbox-next {
+  grid-area: next;
+}
+.d-lightbox-media {
+  grid-area: media;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  touch-action: pan-y;
+}
 .d-lightbox-img {
   display: block;
   max-width: 100%;
-  max-height: calc(88dvh - 108px);
+  max-height: calc(88dvh - 144px);
   width: auto;
   height: auto;
   margin: 0 auto;
@@ -602,7 +675,20 @@ a:hover {
   box-sizing: border-box;
   background: #221812;
 }
+.d-lightbox-counter {
+  grid-area: counter;
+  margin: 0;
+  font-family: 'Jost', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #F3EDE4;
+  text-align: center;
+}
 .d-lightbox-caption {
+  grid-area: caption;
   margin: 0 auto;
   color: #F3EDE4;
   font-family: 'Jost', system-ui, sans-serif;
@@ -610,6 +696,26 @@ a:hover {
   line-height: 1.5;
   text-align: center;
   max-width: 72ch;
+}
+@media (max-width: 640px) {
+  .d-lightbox {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+  .d-lightbox-inner {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      ". . close"
+      "media media media"
+      "prev counter next"
+      "caption caption caption";
+    column-gap: 12px;
+    row-gap: 12px;
+    padding: 8px;
+  }
+  .d-lightbox-img {
+    max-height: calc(88dvh - 196px);
+  }
 }
 
 /* Craft / process on dark wood */
@@ -734,16 +840,14 @@ a:hover {
 .d-insta-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
   border: 1px solid #2B2019;
   color: #2B2019;
-  padding: 14px 24px;
   border-radius: 2px;
   text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .d-insta-btn:hover {
   background: rgba(43, 32, 25, 0.06);
@@ -948,6 +1052,9 @@ a:hover {
   .d-gallery-head {
     margin-bottom: 28px;
   }
+  .d-gallery-more {
+    margin-top: 32px;
+  }
   .d-feature {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
@@ -1032,7 +1139,10 @@ a:hover {
     scroll-behavior: auto;
   }
   .d-card img,
-  .d-menu-icon span {
+  .d-menu-icon span,
+  .d-gallery-more-btn,
+  .d-lightbox-close,
+  .d-lightbox-nav {
     transition: none;
   }
   .d-card:hover img {
@@ -1060,7 +1170,7 @@ a:hover {
         <a href="https://www.instagram.com/" class="d-nav-insta" aria-label="Chesnick on Instagram">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle></svg>
         </a>
-        <a href="#contact" class="d-btn-copper d-nav-cta">Invite Us to Bid</a>
+        <a href="mailto:estimator@chesnick.com" class="d-btn-copper d-nav-cta">Invite Us to Bid</a>
       </nav>
     </div>
   </header>
@@ -1074,7 +1184,7 @@ a:hover {
       <p class="d-hero-lead">From design and shop drawings to fabrication, finishing, and installation, Chesnick has been Raleigh's full-service millwork partner for projects of every size since 1987.</p>
       <div class="d-hero-actions">
         <a href="#projects" class="d-btn-copper">View Our Work</a>
-        <a href="#contact" class="d-btn-outline-dark">Invite Us to Bid</a>
+        <a href="mailto:estimator@chesnick.com" class="d-btn-outline-dark">Invite Us to Bid</a>
       </div>
     </div>
     <div class="d-hero-media">
@@ -1137,11 +1247,11 @@ a:hover {
       </a>
       <a href="#projects" class="d-card d-feature-card">
         <img src="/preview/chesnick-7u6z3t2p/img/photos/work-liveedge-800.webp" srcset="/preview/chesnick-7u6z3t2p/img/photos/work-liveedge-480.webp 480w, /preview/chesnick-7u6z3t2p/img/photos/work-liveedge-800.webp 800w" sizes="(max-width: 760px) 94vw, 33vw" alt="Live-edge conference table" width="800" height="450" loading="lazy" decoding="async">
-        <span class="d-feature-cap-sm">Live-edge conference table · [City]</span>
+        <span class="d-feature-cap-sm">Live-edge conference table</span>
       </a>
       <a href="#projects" class="d-card d-feature-card">
         <img src="/preview/chesnick-7u6z3t2p/img/photos/work-clubhouse-1280.webp" srcset="/preview/chesnick-7u6z3t2p/img/photos/work-clubhouse-480.webp 480w, /preview/chesnick-7u6z3t2p/img/photos/work-clubhouse-800.webp 800w, /preview/chesnick-7u6z3t2p/img/photos/work-clubhouse-1280.webp 1280w, /preview/chesnick-7u6z3t2p/img/photos/work-clubhouse-1920.webp 1920w" sizes="(max-width: 760px) 94vw, 33vw" alt="Clubhouse bar and dining room with raised-panel wood walls" width="1280" height="960" loading="lazy" decoding="async">
-        <span class="d-feature-cap-sm">Clubhouse bar and paneling · [City]</span>
+        <span class="d-feature-cap-sm">Clubhouse bar and paneling</span>
       </a>
     </div>
   </section>
@@ -1248,6 +1358,9 @@ a:hover {
         <img src="/preview/chesnick-7u6z3t2p/img/photos/gallery-55-1280.webp" srcset="/preview/chesnick-7u6z3t2p/img/photos/gallery-55-480.webp 480w, /preview/chesnick-7u6z3t2p/img/photos/gallery-55-800.webp 800w, /preview/chesnick-7u6z3t2p/img/photos/gallery-55-1280.webp 1280w, /preview/chesnick-7u6z3t2p/img/photos/gallery-55-1920.webp 1920w" sizes="(min-width: 1000px) 406px, (min-width: 560px) 46vw, 94vw" alt="Geometric wood feature wall under a staircase with seating in a lobby" width="1280" height="1422" loading="lazy" decoding="async">
       </button>
     </div>
+    <div id="gallery-more" class="d-gallery-more" hidden>
+      <button type="button" id="gallery-more-btn" class="d-gallery-more-btn">Show more</button>
+    </div>
   </section>
 
   <!-- Craft / process on dark wood -->
@@ -1257,7 +1370,6 @@ a:hover {
         <p class="d-craft-eyebrow">Our craft</p>
         <h2 class="d-craft-h2">“A finish that parallels the finest of furniture.”</h2>
         <p class="d-craft-lead">Our experienced staff of craftsmen pride themselves in achieving the highest of quality standards. Delivery and installation is provided to assure you receive the same quality product that leaves our facility.</p>
-        <a href="#about" class="d-craft-link">About Chesnick →</a>
       </div>
       <ol class="d-steps">
         <li><span class="d-step-num">01</span><span class="d-step-label">Design &amp; Estimating</span></li>
@@ -1278,7 +1390,6 @@ a:hover {
       <h2 class="d-h2">The craftsmen behind the work.</h2>
       <span class="d-rule" aria-hidden="true"></span>
       <p class="d-people-text">You are invited to visit our 22,000 square foot manufacturing facility in Raleigh, NC. The latest in woodworking technology assures we can handle the most demanding schedules, even on the largest projects.</p>
-      <a href="#about" class="d-text-link">Meet the team →</a>
     </div>
   </section>
 
@@ -1289,9 +1400,8 @@ a:hover {
         <p class="d-eyebrow">From the shop floor</p>
         <h2 class="d-h2">Follow along on Instagram</h2>
       </div>
-      <a href="https://www.instagram.com/" class="d-insta-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle></svg>
-        @[handle]
+      <a href="https://www.instagram.com/" class="d-insta-btn" aria-label="Chesnick on Instagram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle></svg>
       </a>
     </div>
     <div class="d-insta-grid">
@@ -1336,7 +1446,6 @@ a:hover {
           <span class="d-footer-heading">Explore</span>
           <a href="#projects">Projects</a>
           <a href="#capabilities">Capabilities</a>
-          <a href="#contact">Contractor Forms</a>
           <a href="https://www.instagram.com/" class="d-footer-insta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"></circle></svg>Instagram</a>
         </div>
       </div>
@@ -1351,7 +1460,16 @@ a:hover {
     <button type="button" class="d-lightbox-close" aria-label="Close enlarged photo">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
     </button>
-    <img id="lightbox-img" class="d-lightbox-img" alt="">
+    <button type="button" class="d-lightbox-nav d-lightbox-prev" aria-label="Previous photo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="d-lightbox-media">
+      <img id="lightbox-img" class="d-lightbox-img" alt="">
+    </div>
+    <button type="button" class="d-lightbox-nav d-lightbox-next" aria-label="Next photo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+    <p id="lightbox-counter" class="d-lightbox-counter" aria-live="polite" aria-atomic="true"></p>
     <p id="lightbox-caption" class="d-lightbox-caption"></p>
   </div>
 </dialog>
@@ -1384,36 +1502,165 @@ a:hover {
     });
   }
 
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('#projects .d-gallery-tile'));
+  var PAGE_SIZE = 12;
+  var visibleCount = Math.min(PAGE_SIZE, tiles.length);
+  var moreWrap = document.getElementById('gallery-more');
+  var moreBtn = document.getElementById('gallery-more-btn');
+
+  if (tiles.length > PAGE_SIZE && moreWrap && moreBtn) {
+    for (var i = PAGE_SIZE; i < tiles.length; i++) {
+      tiles[i].classList.add('is-hidden');
+      tiles[i].hidden = true;
+    }
+    moreWrap.hidden = false;
+
+    moreBtn.addEventListener('click', function () {
+      var prevCount = visibleCount;
+      visibleCount = Math.min(visibleCount + PAGE_SIZE, tiles.length);
+      for (var j = prevCount; j < visibleCount; j++) {
+        tiles[j].classList.remove('is-hidden');
+        tiles[j].hidden = false;
+      }
+      var firstNew = tiles[prevCount];
+      if (visibleCount >= tiles.length) {
+        moreWrap.hidden = true;
+        moreBtn.hidden = true;
+      }
+      if (firstNew) {
+        firstNew.focus({ preventScroll: true });
+      }
+    });
+  }
+
   var dialog = document.getElementById('lightbox');
   var lbImg = document.getElementById('lightbox-img');
   var lbCap = document.getElementById('lightbox-caption');
+  var lbCounter = document.getElementById('lightbox-counter');
   var lbClose = dialog && dialog.querySelector('.d-lightbox-close');
-  if (dialog && lbImg && lbClose && typeof dialog.showModal === 'function') {
+  var lbPrev = dialog && dialog.querySelector('.d-lightbox-prev');
+  var lbNext = dialog && dialog.querySelector('.d-lightbox-next');
+
+  if (dialog && lbImg && lbClose && tiles.length > 0 && typeof dialog.showModal === 'function') {
+    var currentIndex = 0;
+    var preloadedImages = {};
+
+    function preloadUrl(url) {
+      if (!url || preloadedImages[url]) return;
+      var img = new Image();
+      img.src = url;
+      preloadedImages[url] = img;
+    }
+
+    function showPhoto(index) {
+      var total = tiles.length;
+      currentIndex = ((index % total) + total) % total;
+      var tile = tiles[currentIndex];
+      var fullUrl = tile.getAttribute('data-full') || '';
+      var altText = tile.getAttribute('data-alt') || '';
+      lbImg.src = fullUrl;
+      lbImg.alt = altText;
+      if (lbCap) lbCap.textContent = altText;
+      if (lbCounter) lbCounter.textContent = (currentIndex + 1) + ' / ' + total;
+      preloadUrl(tiles[(currentIndex - 1 + total) % total].getAttribute('data-full'));
+      preloadUrl(tiles[(currentIndex + 1) % total].getAttribute('data-full'));
+    }
+
     document.addEventListener('click', function (e) {
-      var tile = e.target.closest('.d-gallery-tile');
+      var tile = e.target.closest('#projects .d-gallery-tile');
       if (!tile) return;
-      lbImg.src = tile.getAttribute('data-full') || '';
-      lbImg.alt = tile.getAttribute('data-alt') || '';
-      lbCap.textContent = tile.getAttribute('data-alt') || '';
-      dialog.showModal();
+      var idx = tiles.indexOf(tile);
+      if (idx === -1) return;
+      showPhoto(idx);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
     });
+
+    if (lbPrev) {
+      lbPrev.addEventListener('click', function () {
+        showPhoto(currentIndex - 1);
+      });
+    }
+    if (lbNext) {
+      lbNext.addEventListener('click', function () {
+        showPhoto(currentIndex + 1);
+      });
+    }
     lbClose.addEventListener('click', function () {
       dialog.close();
     });
     dialog.addEventListener('close', function () {
       lbImg.removeAttribute('src');
+      lbImg.alt = '';
     });
+
+    document.addEventListener('keydown', function (e) {
+      if (!dialog.open) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        showPhoto(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showPhoto(currentIndex - 1);
+      }
+    });
+
+    var touchActive = false;
+    var touchStartX = 0;
+    var touchStartY = 0;
+    dialog.addEventListener('touchstart', function (e) {
+      if (!dialog.open || e.touches.length !== 1) {
+        touchActive = false;
+        return;
+      }
+      touchActive = true;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    dialog.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 1) {
+        touchActive = false;
+      }
+    }, { passive: true });
+    dialog.addEventListener('touchend', function (e) {
+      if (!touchActive || !dialog.open) return;
+      touchActive = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - touchStartX;
+      var dy = t.clientY - touchStartY;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) {
+          showPhoto(currentIndex + 1);
+        } else {
+          showPhoto(currentIndex - 1);
+        }
+      }
+    }, { passive: true });
+    dialog.addEventListener('touchcancel', function () {
+      touchActive = false;
+    }, { passive: true });
+
     if (!('closedBy' in HTMLDialogElement.prototype)) {
-      dialog.addEventListener('click', function (event) {
-        if (event.target !== dialog) return;
+      var pressedOutside = false;
+      function isOutside(event) {
         var rect = dialog.getBoundingClientRect();
-        var inside = (
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width
+        return (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
         );
-        if (!inside) dialog.close();
+      }
+      dialog.addEventListener('pointerdown', function (event) {
+        pressedOutside = isOutside(event);
+      });
+      dialog.addEventListener('pointerup', function (event) {
+        if (pressedOutside && isOutside(event)) {
+          dialog.close();
+        }
+        pressedOutside = false;
       });
     }
   }

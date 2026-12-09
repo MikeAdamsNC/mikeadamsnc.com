@@ -49,7 +49,7 @@ store = make_store()
 recorder = analytics.make_recorder()
 files = drop.make_files()  # where uploaded files go; None while the drop box is off
 
-SKIP = ("/static", "/brand", "/lab-photo", "/health", "/e", "/favicon", "/admin", "/auth", "/api", "/login", "/logout", "/vote", "/drop/", "/robots.txt", "/sitemap.xml",
+SKIP = ("/static", "/brand", "/lab-photo", "/health", "/e", "/favicon", "/admin", "/auth", "/api", "/login", "/logout", "/vote", "/drop/", "/robots.txt", "/sitemap.xml", "/preview/",
         "/.well-known/appspecific/com.tesla.3p.public-key.pem")
 PITCH_KINDS = ["App", "Website", "Something else", "Not sure"]
 CANONICAL_HOST = "mikeadamsnc.com"
@@ -151,6 +151,7 @@ def robots_txt() -> str:
         "Disallow: /auth/\n"
         "Disallow: /api/\n"
         "Disallow: /drop\n"
+        "Disallow: /preview/\n"
         "Disallow: /e$\n"
         "Disallow: /talk\n"
         "Disallow: /vote/\n"
@@ -190,6 +191,8 @@ async def measure(request: Request, call_next):
     ms = (time.perf_counter() - request.state.t0) * 1000
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if path.startswith("/preview/"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     if not redirecting and request.method == "GET" and not path.startswith(SKIP) and "text/html" in response.headers.get("content-type", ""):
         ua = request.headers.get("user-agent", "")
         device, browser, is_bot = analytics.describe(ua)
@@ -598,6 +601,27 @@ def robots():
 @app.get("/sitemap.xml")
 def sitemap():
     return Response(sitemap_xml(), media_type="application/xml")
+
+
+PREVIEWS = ROOT / "web" / "previews"
+
+
+@app.get("/preview/{name}")
+@app.get("/preview/{name}/{rest:path}")
+def preview(name: str, rest: str = ""):
+    """Private client previews: a finished static site in web/previews/<name>/, reachable only by
+    its unguessable folder name. Nothing links here, robots.txt disallows it, and every response
+    carries noindex (the X-Robots-Tag header and, inside the page, a robots meta tag)."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{3,60}", name):
+        raise HTTPException(404)
+    base = (PREVIEWS / name).resolve()
+    if not base.is_dir() or PREVIEWS.resolve() not in base.parents:
+        raise HTTPException(404)
+    target = (base / (rest or "index.html")).resolve()
+    if base not in target.parents or not target.is_file():
+        raise HTTPException(404)
+    headers = {"Cache-Control": "no-cache" if target.suffix == ".html" else "public, max-age=3600"}
+    return FileResponse(target, headers=headers)
 
 
 TESLA_PUBLIC_KEY = ROOT / "web" / ".well-known" / "appspecific" / "com.tesla.3p.public-key.pem"

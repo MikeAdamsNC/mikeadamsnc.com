@@ -126,6 +126,16 @@ The site keeps only the latest summary and photo (Firestore `lab`) and checks ev
 field it's sent; anything else is dropped. If the summary is over 30 minutes old, or
 Archer's setting `site/live_lab` is `off`, the panel goes back to "quiet in the lab".
 
+## Private client previews
+
+`web/previews/<name>/` holds a finished static site (an `index.html` plus its `img/` folder) that
+Mike is showing a client. It is served at `/preview/<name>` by `web/app.py` (`preview`), where
+`<name>` is an unguessable folder name such as `chesnick-<8 random characters>`. Nothing on the
+site links to it, `robots.txt` disallows `/preview/`, every response under it carries
+`X-Robots-Tag: noindex, nofollow, noarchive`, the page itself has a robots noindex meta tag, and
+it is left out of analytics. Only files inside the named folder can be read. To take a preview
+down, delete its folder and deploy.
+
 ## The drop box (files people send Mike)
 
 A way for someone to send Mike photos and large files. Nothing sent is ever shown on the

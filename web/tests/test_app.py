@@ -788,3 +788,24 @@ def test_think_off_never_sends_a_zero_budget_to_hydrogen(monkeypatch):
     tc = sent["generationConfig"]["thinkingConfig"]
     if gemini.MODEL == "gemini-4-hydrogen":
         assert tc == {"thinkingLevel": "LOW"}
+
+
+def test_private_previews_are_noindex_unlisted_and_stay_inside_their_folder(client, monkeypatch, tmp_path):
+    (tmp_path / "chesnick-abc12345" / "img").mkdir(parents=True)
+    (tmp_path / "chesnick-abc12345" / "index.html").write_text('<!doctype html><meta name="robots" content="noindex,nofollow"><p>hi</p>')
+    (tmp_path / "chesnick-abc12345" / "img" / "a.webp").write_bytes(b"RIFFxxxxWEBP")
+    (tmp_path / "secret.txt").write_text("nope")
+    monkeypatch.setattr(site, "PREVIEWS", tmp_path)
+    r = client.get("/preview/chesnick-abc12345")
+    assert r.status_code == 200 and 'content="noindex,nofollow"' in r.text
+    assert r.headers["x-robots-tag"].startswith("noindex")
+    img = client.get("/preview/chesnick-abc12345/img/a.webp")
+    assert img.status_code == 200 and img.headers["x-robots-tag"].startswith("noindex")
+    assert client.get("/preview/chesnick-zzzzzzzz").status_code == 404
+    assert client.get("/preview/chesnick-abc12345/missing.html").status_code == 404
+    assert client.get("/preview/chesnick-abc12345/../secret.txt").status_code == 404
+    assert client.get("/preview/chesnick-abc12345/%2e%2e/secret.txt").status_code == 404
+    assert client.get("/preview/%2e%2e").status_code == 404
+    assert "Disallow: /preview/\n" in client.get("/robots.txt").text
+    assert not any("preview" in loc for loc in site.public_paths())
+    assert views() == []

@@ -585,13 +585,17 @@ a:hover {
 
 /* Lightbox dialog */
 .d-lightbox {
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   padding: 0;
-  margin: auto;
   border: none;
   background: transparent;
-  max-width: min(94vw, 1240px);
-  max-height: 92dvh;
-  overflow: auto;
+  overflow: hidden;
 }
 .d-lightbox:modal {
   overscroll-behavior: contain;
@@ -602,22 +606,16 @@ a:hover {
   overscroll-behavior: contain;
 }
 .d-lightbox-inner {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  grid-template-areas:
-    ". . close"
-    "prev media next"
-    ". counter ."
-    ". caption .";
-  align-items: center;
-  justify-items: center;
-  column-gap: 16px;
-  row-gap: 12px;
-  padding: 8px;
+  position: relative;
+  width: 100%;
+  height: 100%;
   box-sizing: border-box;
+  touch-action: pan-y;
 }
 .d-lightbox-close,
 .d-lightbox-nav {
+  position: fixed;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -631,6 +629,7 @@ a:hover {
   border: 1px solid #5E4630;
   border-radius: 2px;
   cursor: pointer;
+  box-sizing: border-box;
   flex-shrink: 0;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease;
 }
@@ -646,37 +645,55 @@ a:hover {
   outline-offset: 3px;
 }
 .d-lightbox-close {
-  grid-area: close;
-  justify-self: end;
+  top: 16px;
+  right: 16px;
 }
 .d-lightbox-prev {
-  grid-area: prev;
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
 }
 .d-lightbox-next {
-  grid-area: next;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
 }
 .d-lightbox-media {
-  grid-area: media;
+  position: fixed;
+  z-index: 1;
+  top: 76px;
+  left: 84px;
+  width: calc(100vw - 168px);
+  height: calc(100vh - 164px);
+  height: calc(100dvh - 164px);
   display: flex;
   justify-content: center;
   align-items: center;
-  max-width: 100%;
+  box-sizing: border-box;
   touch-action: pan-y;
 }
 .d-lightbox-img {
   display: block;
   max-width: 100%;
-  max-height: calc(88dvh - 144px);
+  max-height: 100%;
   width: auto;
   height: auto;
-  margin: 0 auto;
+  object-fit: contain;
+  margin: 0;
   border: 4px solid #5E4630;
   border-radius: 0;
   box-sizing: border-box;
   background: #221812;
 }
 .d-lightbox-counter {
-  grid-area: counter;
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 20px;
+  line-height: 20px;
   margin: 0;
   font-family: 'Jost', system-ui, sans-serif;
   font-size: 13px;
@@ -684,37 +701,57 @@ a:hover {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: #F3EDE4;
   text-align: center;
+  pointer-events: none;
 }
 .d-lightbox-caption {
-  grid-area: caption;
-  margin: 0 auto;
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: calc(100vh - 46px);
+  top: calc(100dvh - 46px);
+  transform: translateX(-50%);
+  width: min(calc(100vw - 32px), 72ch);
+  margin: 0;
   color: #F3EDE4;
   font-family: 'Jost', system-ui, sans-serif;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.4;
   text-align: center;
-  max-width: 72ch;
+  pointer-events: none;
 }
 @media (max-width: 640px) {
-  .d-lightbox {
-    width: calc(100vw - 16px);
-    max-width: calc(100vw - 16px);
+  .d-lightbox-close {
+    top: 12px;
+    right: 12px;
   }
-  .d-lightbox-inner {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    grid-template-areas:
-      ". . close"
-      "media media media"
-      "prev counter next"
-      "caption caption caption";
-    column-gap: 12px;
-    row-gap: 12px;
-    padding: 8px;
+  .d-lightbox-nav {
+    background: rgba(251, 248, 243, 0.92);
   }
-  .d-lightbox-img {
-    max-height: calc(88dvh - 196px);
+  .d-lightbox-prev {
+    left: 12px;
+  }
+  .d-lightbox-next {
+    right: 12px;
+  }
+  .d-lightbox-media {
+    top: 68px;
+    left: 12px;
+    width: calc(100vw - 24px);
+    height: calc(100vh - 166px);
+    height: calc(100dvh - 166px);
+  }
+  .d-lightbox-counter {
+    bottom: 66px;
+  }
+  .d-lightbox-caption {
+    top: calc(100vh - 60px);
+    top: calc(100dvh - 60px);
+    width: calc(100vw - 32px);
+    font-size: 14px;
+    line-height: 1.35;
   }
 }
 
@@ -1642,27 +1679,36 @@ a:hover {
       touchActive = false;
     }, { passive: true });
 
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      var pressedOutside = false;
-      function isOutside(event) {
-        var rect = dialog.getBoundingClientRect();
-        return (
-          event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom
-        );
-      }
-      dialog.addEventListener('pointerdown', function (event) {
-        pressedOutside = isOutside(event);
-      });
-      dialog.addEventListener('pointerup', function (event) {
-        if (pressedOutside && isOutside(event)) {
-          dialog.close();
-        }
-        pressedOutside = false;
-      });
+    var pressedBackdrop = false;
+    var downX = 0;
+    var downY = 0;
+    function isBackdropTarget(target) {
+      return target === dialog ||
+        (target && (target.classList.contains('d-lightbox-inner') || target.classList.contains('d-lightbox-media')));
     }
+    dialog.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) {
+        pressedBackdrop = false;
+        return;
+      }
+      pressedBackdrop = isBackdropTarget(event.target);
+      downX = event.clientX;
+      downY = event.clientY;
+    });
+    dialog.addEventListener('pointerup', function (event) {
+      if (
+        pressedBackdrop &&
+        isBackdropTarget(event.target) &&
+        Math.abs(event.clientX - downX) < 10 &&
+        Math.abs(event.clientY - downY) < 10
+      ) {
+        dialog.close();
+      }
+      pressedBackdrop = false;
+    });
+    dialog.addEventListener('pointercancel', function () {
+      pressedBackdrop = false;
+    });
   }
 })();
 </script>
